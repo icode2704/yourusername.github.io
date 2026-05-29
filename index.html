@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HorizonUp — Find Your Next Step</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a1a2e;
+    --ink-soft: #4a4a6a;
+    --ink-muted: #8888aa;
+    --cream: #f9f7f2;
+    --cream-dark: #f0ece2;
+    --gold: #c49a3c;
+    --gold-light: #f0dfa0;
+    --gold-pale: #fdf8ec;
+    --teal: #1e7d7d;
+    --teal-light: #d0efef;
+    --teal-pale: #f0fafa;
+    --coral: #c94f3a;
+    --coral-pale: #fdf0ee;
+    --border: rgba(26,26,46,0.1);
+    --radius: 12px;
+    --radius-lg: 20px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--cream); color: var(--ink); overflow-x: hidden; }
+  h1,h2,h3,h4 { font-family: 'Playfair Display', serif; }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1rem 3rem;
+    background: rgba(249,247,242,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .logo { font-family: 'Playfair Display', serif; font-size: 1.5rem; font-weight: 700; color: var(--ink); text-decoration: none; }
+  .logo span { color: var(--gold); }
+  .nav-links { display: flex; gap: 2rem; list-style: none; }
+  .nav-links a { text-decoration: none; color: var(--ink-soft); font-size: 0.9rem; font-weight: 500; transition: color .2s; }
+  .nav-links a:hover { color: var(--ink); }
+  .nav-cta { background: var(--ink); color: var(--cream); padding: .55rem 1.4rem; border-radius: 30px; text-decoration: none; font-size: 0.875rem; font-weight: 500; transition: background .2s, transform .15s; }
+  .nav-cta:hover { background: var(--teal); transform: translateY(-1px); }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex; align-items: center;
+    padding: 7rem 3rem 4rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-bg {
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 60% 60% at 70% 40%, var(--teal-pale) 0%, transparent 70%),
+                radial-gradient(ellipse 40% 40% at 20% 80%, var(--gold-pale) 0%, transparent 60%);
+  }
+  .hero-grid {
+    position: absolute; inset: 0; opacity: 0.04;
+    background-image: linear-gradient(var(--ink) 1px, transparent 1px), linear-gradient(90deg, var(--ink) 1px, transparent 1px);
+    background-size: 60px 60px;
+  }
+  .hero-inner { position: relative; max-width: 1200px; margin: 0 auto; width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center; }
+  .hero-tag { display: inline-flex; align-items: center; gap: .5rem; background: var(--gold-pale); border: 1px solid var(--gold-light); border-radius: 30px; padding: .35rem 1rem; font-size: .8rem; font-weight: 500; color: var(--gold); margin-bottom: 1.5rem; }
+  .hero-tag::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--gold); }
+  .hero h1 { font-size: clamp(2.4rem, 4vw, 3.6rem); line-height: 1.15; color: var(--ink); margin-bottom: 1.25rem; }
+  .hero h1 em { font-style: italic; color: var(--teal); }
+  .hero p { font-size: 1.1rem; color: var(--ink-soft); line-height: 1.75; margin-bottom: 2rem; font-weight: 300; }
+  .hero-btns { display: flex; gap: 1rem; flex-wrap: wrap; }
+  .btn-primary { background: var(--ink); color: var(--cream); padding: .85rem 2rem; border-radius: 30px; text-decoration: none; font-weight: 500; transition: all .2s; font-size: .95rem; }
+  .btn-primary:hover { background: var(--teal); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(30,125,125,0.25); }
+  .btn-outline { border: 1.5px solid var(--ink); color: var(--ink); padding: .85rem 2rem; border-radius: 30px; text-decoration: none; font-weight: 500; transition: all .2s; font-size: .95rem; }
+  .btn-outline:hover { background: var(--ink); color: var(--cream); transform: translateY(-2px); }
+  .hero-stats { display: flex; gap: 2.5rem; margin-top: 3rem; }
+  .hero-stat .num { font-family: 'Playfair Display', serif; font-size: 2rem; font-weight: 700; color: var(--ink); }
+  .hero-stat .label { font-size: .8rem; color: var(--ink-muted); text-transform: uppercase; letter-spacing: .05em; margin-top: .25rem; }
+  .hero-visual { position: relative; }
+  .cards-stack { position: relative; height: 460px; }
+  .floating-card {
+    position: absolute;
+    background: white;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border);
+    padding: 1.25rem 1.5rem;
+    box-shadow: 0 12px 40px rgba(26,26,46,0.1);
+  }
+  .card-a { top: 0; right: 0; width: 300px; animation: float-a 4s ease-in-out infinite; }
+  .card-b { top: 160px; left: 0; width: 260px; animation: float-b 4.5s ease-in-out infinite; }
+  .card-c { bottom: 0; right: 40px; width: 280px; animation: float-c 5s ease-in-out infinite; }
+  @keyframes float-a { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+  @keyframes float-b { 0%,100% { transform: translateY(-5px); } 50% { transform: translateY(8px); } }
+  @keyframes float-c { 0%,100% { transform: translateY(0px); } 50% { transform: translateY(-12px); } }
+  .card-icon { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; margin-bottom: .75rem; }
+  .icon-teal { background: var(--teal-light); }
+  .icon-gold { background: var(--gold-pale); border: 1px solid var(--gold-light); }
+  .icon-coral { background: var(--coral-pale); }
+  .fc-title { font-size: .85rem; font-weight: 500; color: var(--ink); margin-bottom: .25rem; }
+  .fc-sub { font-size: .75rem; color: var(--ink-muted); }
+  .fc-pill { display: inline-block; background: var(--teal-pale); color: var(--teal); border-radius: 20px; padding: .2rem .65rem; font-size: .7rem; font-weight: 500; margin-top: .6rem; }
+  .fc-pill-gold { background: var(--gold-pale); color: var(--gold); }
+  .fc-pill-coral { background: var(--coral-pale); color: var(--coral); }
+  .progress-bar { background: var(--cream-dark); border-radius: 4px; height: 4px; margin: .5rem 0; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 4px; background: var(--teal); }
+
+  /* SECTION BASE */
+  section { padding: 6rem 3rem; }
+  .section-inner { max-width: 1200px; margin: 0 auto; }
+  .section-label { font-size: .75rem; letter-spacing: .12em; text-transform: uppercase; color: var(--teal); font-weight: 500; margin-bottom: .75rem; }
+  .section-title { font-size: clamp(1.8rem, 3vw, 2.6rem); line-height: 1.2; color: var(--ink); margin-bottom: 1rem; }
+  .section-sub { color: var(--ink-soft); font-size: 1rem; line-height: 1.7; max-width: 560px; font-weight: 300; }
+
+  /* WHO IS THIS FOR */
+  #for { background: white; }
+  .for-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-top: 3rem; }
+  .for-card {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 2rem;
+    transition: transform .2s, box-shadow .2s;
+    position: relative; overflow: hidden;
+  }
+  .for-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; border-radius: 3px 3px 0 0; }
+  .for-card.fc-1::before { background: var(--teal); }
+  .for-card.fc-2::before { background: var(--gold); }
+  .for-card.fc-3::before { background: var(--coral); }
+  .for-card:hover { transform: translateY(-4px); box-shadow: 0 16px 48px rgba(26,26,46,0.1); }
+  .for-emoji { font-size: 2rem; margin-bottom: 1rem; display: block; }
+  .for-card h3 { font-size: 1.15rem; margin-bottom: .75rem; }
+  .for-card p { font-size: .88rem; color: var(--ink-soft); line-height: 1.7; font-weight: 300; }
+  .for-tags { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: 1rem; }
+  .tag { background: var(--cream); border: 1px solid var(--border); border-radius: 20px; padding: .2rem .7rem; font-size: .72rem; color: var(--ink-soft); }
+
+  /* HOW IT WORKS */
+  #how { background: var(--cream); }
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; margin-top: 3rem; position: relative; }
+  .steps::before { content: ''; position: absolute; top: 28px; left: 15%; right: 15%; height: 1px; background: repeating-linear-gradient(90deg, var(--border) 0, var(--border) 8px, transparent 8px, transparent 16px); }
+  .step { text-align: center; padding: 1.5rem 1rem; }
+  .step-num { width: 56px; height: 56px; border-radius: 50%; background: white; border: 2px solid var(--teal-light); display: flex; align-items: center; justify-content: center; margin: 0 auto 1.25rem; font-family: 'Playfair Display', serif; font-size: 1.25rem; font-weight: 700; color: var(--teal); position: relative; z-index: 1; }
+  .step h4 { font-size: .95rem; margin-bottom: .5rem; }
+  .step p { font-size: .82rem; color: var(--ink-soft); line-height: 1.6; font-weight: 300; }
+
+  /* SESSIONS / BOOKING */
+  #sessions { background: white; }
+  .sessions-intro { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: start; }
+  .session-cards { display: flex; flex-direction: column; gap: 1.25rem; margin-top: 3rem; }
+  .session-card {
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.75rem 2rem;
+    cursor: pointer;
+    transition: all .25s;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 1.25rem;
+    align-items: start;
+  }
+  .session-card.selected { border-color: var(--teal); box-shadow: 0 0 0 4px var(--teal-light); }
+  .session-card:hover:not(.selected) { border-color: var(--ink-muted); transform: translateY(-2px); }
+  .session-badge { width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.25rem; flex-shrink: 0; }
+  .badge-free { background: var(--teal-pale); }
+  .badge-group { background: var(--gold-pale); border: 1px solid var(--gold-light); }
+  .badge-one { background: var(--coral-pale); }
+  .session-content h3 { font-size: 1rem; margin-bottom: .3rem; }
+  .session-content p { font-size: .83rem; color: var(--ink-soft); line-height: 1.6; font-weight: 300; }
+  .session-meta { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .6rem; }
+  .meta-pill { font-size: .72rem; padding: .2rem .65rem; border-radius: 20px; font-weight: 500; }
+  .mp-teal { background: var(--teal-light); color: var(--teal); }
+  .mp-gold { background: var(--gold-pale); color: var(--gold); }
+  .mp-coral { background: var(--coral-pale); color: var(--coral); }
+  .mp-gray { background: var(--cream-dark); color: var(--ink-soft); }
+  .session-price { text-align: right; flex-shrink: 0; }
+  .price-main { font-family: 'Playfair Display', serif; font-size: 1.4rem; font-weight: 700; color: var(--ink); }
+  .price-sub { font-size: .72rem; color: var(--ink-muted); }
+  .price-free { color: var(--teal); }
+
+  /* BOOKING FORM */
+  .booking-panel {
+    background: var(--cream);
+    border-radius: var(--radius-lg);
+    padding: 2.5rem;
+    position: sticky;
+    top: 100px;
+    border: 1px solid var(--border);
+  }
+  .booking-panel h3 { font-size: 1.3rem; margin-bottom: .4rem; }
+  .booking-panel .bp-sub { font-size: .85rem; color: var(--ink-soft); margin-bottom: 1.75rem; }
+  .form-group { margin-bottom: 1.25rem; }
+  .form-group label { display: block; font-size: .8rem; font-weight: 500; color: var(--ink-soft); margin-bottom: .4rem; text-transform: uppercase; letter-spacing: .04em; }
+  .form-group input, .form-group select, .form-group textarea {
+    width: 100%; padding: .7rem .9rem;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: .88rem;
+    color: var(--ink);
+    background: white;
+    outline: none;
+    transition: border-color .2s;
+  }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--teal); }
+  .form-group textarea { resize: vertical; min-height: 80px; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .selected-session-display { background: white; border: 1.5px solid var(--teal); border-radius: 10px; padding: .75rem 1rem; margin-bottom: 1.5rem; font-size: .85rem; }
+  .ssd-label { color: var(--ink-muted); font-size: .72rem; text-transform: uppercase; letter-spacing: .04em; margin-bottom: .2rem; }
+  .ssd-val { font-weight: 500; color: var(--teal); }
+  .btn-book {
+    width: 100%; background: var(--ink); color: var(--cream);
+    border: none; padding: 1rem; border-radius: 30px;
+    font-family: 'DM Sans', sans-serif; font-size: .95rem; font-weight: 500;
+    cursor: pointer; transition: all .2s; margin-top: .5rem;
+  }
+  .btn-book:hover { background: var(--teal); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(30,125,125,0.25); }
+  .form-note { font-size: .74rem; color: var(--ink-muted); text-align: center; margin-top: .75rem; }
+  .success-msg { display: none; background: var(--teal-pale); border: 1.5px solid var(--teal-light); border-radius: 10px; padding: 1.25rem; text-align: center; }
+  .success-msg .sm-icon { font-size: 2rem; margin-bottom: .5rem; }
+  .success-msg h4 { color: var(--teal); font-size: 1rem; margin-bottom: .4rem; }
+  .success-msg p { font-size: .82rem; color: var(--ink-soft); }
+
+  /* TOPICS */
+  #topics { background: var(--ink); color: var(--cream); }
+  #topics .section-label { color: var(--teal-light); }
+  #topics .section-title { color: var(--cream); }
+  #topics .section-sub { color: rgba(249,247,242,0.6); }
+  .topics-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.25rem; margin-top: 3rem; }
+  .topic-card {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    transition: background .2s, transform .2s;
+    cursor: pointer;
+  }
+  .topic-card:hover { background: rgba(255,255,255,0.09); transform: translateY(-3px); }
+  .topic-icon { font-size: 1.5rem; margin-bottom: 1rem; }
+  .topic-card h4 { font-size: .9rem; font-weight: 500; color: var(--cream); margin-bottom: .4rem; font-family: 'DM Sans', sans-serif; }
+  .topic-card p { font-size: .78rem; color: rgba(249,247,242,0.5); line-height: 1.6; }
+  .topic-count { font-size: .72rem; color: var(--teal-light); margin-top: .75rem; }
+
+  /* TESTIMONIALS */
+  #stories { background: white; }
+  .testi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-top: 3rem; }
+  .testi-card {
+    background: var(--cream);
+    border-radius: var(--radius-lg);
+    padding: 2rem;
+    border: 1px solid var(--border);
+    position: relative;
+  }
+  .quote-mark { font-family: 'Playfair Display', serif; font-size: 4rem; color: var(--teal-light); position: absolute; top: .5rem; left: 1.5rem; line-height: 1; }
+  .testi-card blockquote { font-size: .9rem; color: var(--ink-soft); line-height: 1.75; font-style: italic; margin-top: 1.75rem; font-weight: 300; }
+  .testi-author { display: flex; align-items: center; gap: .85rem; margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--border); }
+  .author-avatar { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: .85rem; flex-shrink: 0; }
+  .av-teal { background: var(--teal-light); color: var(--teal); }
+  .av-gold { background: var(--gold-pale); color: var(--gold); border: 1px solid var(--gold-light); }
+  .av-coral { background: var(--coral-pale); color: var(--coral); }
+  .author-name { font-size: .85rem; font-weight: 500; color: var(--ink); }
+  .author-role { font-size: .75rem; color: var(--ink-muted); }
+  .shift-badge { display: inline-block; font-size: .7rem; background: var(--teal-pale); color: var(--teal); border-radius: 20px; padding: .18rem .6rem; margin-top: .25rem; }
+
+  /* FAQ */
+  #faq { background: var(--cream); }
+  .faq-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 3rem; }
+  .faq-item { background: white; border-radius: var(--radius); border: 1px solid var(--border); overflow: hidden; }
+  .faq-q { display: flex; justify-content: space-between; align-items: center; padding: 1.25rem 1.5rem; cursor: pointer; font-size: .9rem; font-weight: 500; gap: 1rem; }
+  .faq-q:hover { background: var(--cream); }
+  .faq-q .arrow { color: var(--teal); font-size: 1.2rem; transition: transform .25s; flex-shrink: 0; }
+  .faq-a { padding: 0 1.5rem; max-height: 0; overflow: hidden; transition: max-height .3s ease, padding .3s; font-size: .85rem; color: var(--ink-soft); line-height: 1.7; font-weight: 300; }
+  .faq-item.open .faq-a { max-height: 200px; padding: 0 1.5rem 1.25rem; }
+  .faq-item.open .arrow { transform: rotate(180deg); }
+
+  /* CTA BANNER */
+  .cta-banner {
+    background: var(--teal);
+    padding: 5rem 3rem;
+    text-align: center;
+  }
+  .cta-banner h2 { font-size: clamp(1.8rem, 3vw, 2.4rem); color: white; margin-bottom: 1rem; }
+  .cta-banner p { color: rgba(255,255,255,0.8); max-width: 520px; margin: 0 auto 2rem; font-size: 1rem; line-height: 1.7; font-weight: 300; }
+  .btn-white { background: white; color: var(--teal); padding: .9rem 2.25rem; border-radius: 30px; text-decoration: none; font-weight: 500; font-size: .95rem; transition: all .2s; display: inline-block; }
+  .btn-white:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.2); }
+
+  /* FOOTER */
+  footer {
+    background: var(--ink);
+    color: rgba(249,247,242,0.5);
+    padding: 3rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+  .footer-logo { font-family: 'Playfair Display', serif; font-size: 1.25rem; color: var(--cream); }
+  .footer-logo span { color: var(--gold); }
+  .footer-links { display: flex; gap: 1.75rem; }
+  .footer-links a { text-decoration: none; color: rgba(249,247,242,0.5); font-size: .82rem; transition: color .2s; }
+  .footer-links a:hover { color: var(--cream); }
+  .footer-copy { font-size: .78rem; }
+
+  /* RESPONSIVE */
+  @media (max-width: 900px) {
+    nav { padding: 1rem 1.5rem; }
+    .nav-links { display: none; }
+    .hero-inner { grid-template-columns: 1fr; }
+    .hero-visual { display: none; }
+    .for-grid, .sessions-intro, .topics-grid, .testi-grid, .faq-grid { grid-template-columns: 1fr; }
+    .steps { grid-template-columns: repeat(2,1fr); }
+    .steps::before { display: none; }
+    section { padding: 4rem 1.5rem; }
+    .hero { padding: 6rem 1.5rem 3rem; }
+    .session-card { grid-template-columns: auto 1fr; }
+    .session-price { display: none; }
+    footer { flex-direction: column; text-align: center; }
+  }
+
+  /* ANIMATIONS */
+  @keyframes fadeInUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
+  .animate-in { animation: fadeInUp .5s ease both; }
+  .delay-1 { animation-delay: .1s; }
+  .delay-2 { animation-delay: .2s; }
+  .delay-3 { animation-delay: .3s; }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="#" class="logo">Horizon<span>Up</span></a>
+  <ul class="nav-links">
+    <li><a href="#for">Who it's for</a></li>
+    <li><a href="#sessions">Book a Session</a></li>
+    <li><a href="#topics">Topics</a></li>
+    <li><a href="#stories">Stories</a></li>
+    <li><a href="#faq">FAQ</a></li>
+  </ul>
+  <a href="#sessions" class="nav-cta">Book a Session</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-inner">
+    <div>
+      <div class="hero-tag animate-in">India's Career Mentorship Platform</div>
+      <h1 class="animate-in delay-1">Your next career move,<br>made with <em>clarity</em></h1>
+      <p class="animate-in delay-2">Whether you're preparing for competitive exams, feeling stuck in a safe but slow job, or just need honest career guidance — we're here to help you move forward, faster.</p>
+      <div class="hero-btns animate-in delay-3">
+        <a href="#sessions" class="btn-primary">Book a Free Session</a>
+        <a href="#for" class="btn-outline">See if this is for you</a>
+      </div>
+      <div class="hero-stats animate-in delay-3">
+        <div class="hero-stat"><div class="num">800+</div><div class="label">Mentees helped</div></div>
+        <div class="hero-stat"><div class="num">92%</div><div class="label">Report clarity</div></div>
+        <div class="hero-stat"><div class="num">4.9★</div><div class="label">Avg. rating</div></div>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="cards-stack">
+        <div class="floating-card card-a">
+          <div class="card-icon icon-teal">🧭</div>
+          <div class="fc-title">Clarity session with Priya</div>
+          <div class="fc-sub">Switching from Banking → Product</div>
+          <div class="progress-bar"><div class="progress-fill" style="width:70%"></div></div>
+          <div class="fc-pill">Session complete ✓</div>
+        </div>
+        <div class="floating-card card-b">
+          <div class="card-icon icon-gold">📅</div>
+          <div class="fc-title">Next session booked</div>
+          <div class="fc-sub">1:1 Deep Dive · Tomorrow 6 PM</div>
+          <div class="fc-pill fc-pill-gold">UPSC → Startup Track</div>
+        </div>
+        <div class="floating-card card-c">
+          <div class="card-icon icon-coral">⚡</div>
+          <div class="fc-title">Group session live</div>
+          <div class="fc-sub">Resume & LinkedIn overhaul</div>
+          <div style="display:flex;gap:.35rem;margin-top:.6rem;flex-wrap:wrap;">
+            <div class="fc-pill">8 attending</div>
+            <div class="fc-pill fc-pill-coral">Free</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WHO IS THIS FOR -->
+<section id="for">
+  <div class="section-inner">
+    <div class="section-label">Who is this for</div>
+    <h2 class="section-title">Wherever you are, we meet you there</h2>
+    <p class="section-sub">Three very different situations. One thing in common: you're ready to make a move.</p>
+    <div class="for-grid">
+      <div class="for-card fc-1">
+        <span class="for-emoji">📚</span>
+        <h3>Competitive Exam Aspirants</h3>
+        <p>You're preparing for UPSC, GATE, CAT, banking exams, or State PSCs — and wondering if there's a smarter path to your goals, or what comes after.</p>
+        <div class="for-tags">
+          <span class="tag">UPSC / SSC</span><span class="tag">GATE / CAT</span><span class="tag">Banking</span><span class="tag">Strategy</span>
+        </div>
+      </div>
+      <div class="for-card fc-2">
+        <span class="for-emoji">💼</span>
+        <h3>Professionals Seeking Growth</h3>
+        <p>You have a stable job but the growth feels slow. You want to switch to a higher-impact role, a different sector, or simply understand your own options better.</p>
+        <div class="for-tags">
+          <span class="tag">Career Switch</span><span class="tag">Promotions</span><span class="tag">Sector Change</span><span class="tag">Negotiation</span>
+        </div>
+      </div>
+      <div class="for-card fc-3">
+        <span class="for-emoji">🧩</span>
+        <h3>Anyone with Career Questions</h3>
+        <p>You have a specific question — should I pursue an MBA? How do I move to consulting? Is it too late to change fields? Bring it, we'll figure it out together.</p>
+        <div class="for-tags">
+          <span class="tag">MBA Guidance</span><span class="tag">Consulting</span><span class="tag">Freelance</span><span class="tag">Any Question</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how">
+  <div class="section-inner">
+    <div class="section-label">How it works</div>
+    <h2 class="section-title">Simple, structured, supportive</h2>
+    <p class="section-sub">From your first question to your first offer letter — here's how we work with you.</p>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <h4>Pick a session type</h4>
+        <p>Start free, join a group, or go deep with a 1:1. There's a right format for every stage.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <h4>Share your context</h4>
+        <p>Fill a short intake form so your mentor arrives prepared and time isn't wasted.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <h4>Get honest guidance</h4>
+        <p>No script, no upselling. Real talk about your situation, strengths, and options.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <h4>Move forward</h4>
+        <p>Walk away with a clear action plan, resources, and optionally a follow-up session.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SESSIONS + BOOKING -->
+<section id="sessions">
+  <div class="section-inner">
+    <div class="section-label">Book a Session</div>
+    <h2 class="section-title">Choose what works for you</h2>
+    <div class="sessions-intro">
+      <div>
+        <p class="section-sub" style="margin-bottom:2rem;">All sessions are conducted virtually. Every format is designed to give you real value — not a sales pitch for the next tier.</p>
+        <div class="session-cards">
+
+          <div class="session-card selected" onclick="selectSession(this,'Free Discovery Call','Free','30-min intro call, no commitment')">
+            <div class="session-badge badge-free">🌱</div>
+            <div class="session-content">
+              <h3>Free Discovery Call</h3>
+              <p>A no-pressure 30-minute call to understand your situation, clarify your goals, and figure out if and how we can help. Perfect if you're just starting to think about this.</p>
+              <div class="session-meta">
+                <span class="meta-pill mp-teal">30 minutes</span>
+                <span class="meta-pill mp-gray">1 mentor + you</span>
+                <span class="meta-pill mp-gray">Virtual</span>
+                <span class="meta-pill mp-teal">Best to start here</span>
+              </div>
+            </div>
+            <div class="session-price">
+              <div class="price-main price-free">Free</div>
+              <div class="price-sub">No card needed</div>
+            </div>
+          </div>
+
+          <div class="session-card" onclick="selectSession(this,'Group Session','₹499/person','90-min live group workshop, 8–12 people')">
+            <div class="session-badge badge-group">👥</div>
+            <div class="session-content">
+              <h3>Group Session</h3>
+              <p>A 90-minute live workshop with 8–12 people on a focused theme — resumes, career transitions, exam vs job trade-offs, LinkedIn strategy, and more. Learn together, ask questions, share experiences.</p>
+              <div class="session-meta">
+                <span class="meta-pill mp-gold">90 minutes</span>
+                <span class="meta-pill mp-gray">8–12 people</span>
+                <span class="meta-pill mp-gold">Themed topics</span>
+                <span class="meta-pill mp-gray">Weekly batches</span>
+              </div>
+            </div>
+            <div class="session-price">
+              <div class="price-main">₹499</div>
+              <div class="price-sub">per session</div>
+            </div>
+          </div>
+
+          <div class="session-card" onclick="selectSession(this,'1:1 Mentorship','₹1,499 / ₹3,999','60-min personalised session or 3-session pack')">
+            <div class="session-badge badge-one">🎯</div>
+            <div class="session-content">
+              <h3>1:1 Mentorship Session</h3>
+              <p>A dedicated 60-minute deep-dive with your mentor. We go through your background, map out realistic paths, challenge your assumptions, and hand you a written action plan. Also available as a 3-session pack for sustained support.</p>
+              <div class="session-meta">
+                <span class="meta-pill mp-coral">60 minutes</span>
+                <span class="meta-pill mp-gray">Your mentor</span>
+                <span class="meta-pill mp-coral">Written action plan</span>
+                <span class="meta-pill mp-gray">3-pack available</span>
+              </div>
+            </div>
+            <div class="session-price">
+              <div class="price-main">₹1,499</div>
+              <div class="price-sub">or ₹3,999 for 3</div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- BOOKING FORM -->
+      <div>
+        <div class="booking-panel">
+          <h3>Reserve your spot</h3>
+          <p class="bp-sub">Takes under 2 minutes. You'll get a confirmation email with calendar invite.</p>
+
+          <div class="selected-session-display" id="session-display">
+            <div class="ssd-label">Selected session</div>
+            <div class="ssd-val" id="session-name">Free Discovery Call</div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>First Name</label>
+              <input type="text" id="fname" placeholder="Aarav">
+            </div>
+            <div class="form-group">
+              <label>Last Name</label>
+              <input type="text" id="lname" placeholder="Sharma">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Email</label>
+            <input type="email" id="email" placeholder="you@email.com">
+          </div>
+
+          <div class="form-group">
+            <label>Phone (optional)</label>
+            <input type="tel" id="phone" placeholder="+91 98765 43210">
+          </div>
+
+          <div class="form-group">
+            <label>Your current situation</label>
+            <select id="situation">
+              <option value="">Select one…</option>
+              <option>Preparing for UPSC / SSC / State PSC</option>
+              <option>Preparing for GATE / CAT / other entrance</option>
+              <option>Working in a job, want to switch roles</option>
+              <option>Working in a job, want to switch sectors</option>
+              <option>Exploring MBA / higher education</option>
+              <option>Freshly graduated, finding direction</option>
+              <option>Other / not sure</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Preferred time slot</label>
+            <select id="slot">
+              <option value="">Select a slot…</option>
+              <option>Weekday Morning (7–10 AM IST)</option>
+              <option>Weekday Evening (6–9 PM IST)</option>
+              <option>Weekend Morning (9–12 PM IST)</option>
+              <option>Weekend Afternoon (2–5 PM IST)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Your biggest career question right now <span style="color:var(--ink-muted)">(optional)</span></label>
+            <textarea id="question" placeholder="e.g. I've been preparing for UPSC for 2 years. Should I continue or explore other options with my existing skills?"></textarea>
+          </div>
+
+          <button class="btn-book" onclick="submitForm()">Book My Session →</button>
+          <p class="form-note">🔒 Your details are private and never shared.</p>
+
+          <div class="success-msg" id="success-msg">
+            <div class="sm-icon">🎉</div>
+            <h4>You're booked!</h4>
+            <p>We've sent a confirmation to your email with a calendar invite and a short pre-session form to get the most from your time.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TOPICS -->
+<section id="topics">
+  <div class="section-inner">
+    <div class="section-label">Topics we cover</div>
+    <h2 class="section-title">No question is off the table</h2>
+    <p class="section-sub">Career decisions rarely fit neatly into one box. Bring whatever's on your mind.</p>
+    <div class="topics-grid">
+      <div class="topic-card">
+        <div class="topic-icon">📝</div>
+        <h4>Exam strategy & planning</h4>
+        <p>Is the exam worth your time? How to combine prep with a job. What happens after clearing it.</p>
+        <div class="topic-count">Popular in group sessions</div>
+      </div>
+      <div class="topic-card">
+        <div class="topic-icon">🔄</div>
+        <h4>Career switching</h4>
+        <p>How to make a credible pivot. Which skills transfer. How to position yourself for a new domain.</p>
+        <div class="topic-count">Most requested 1:1 topic</div>
+      </div>
+      <div class="topic-card">
+        <div class="topic-icon">🚀</div>
+        <h4>Fast-track growth</h4>
+        <p>Getting to the next level faster. Negotiating better roles. Understanding high-growth industries.</p>
+        <div class="topic-count">Trending now</div>
+      </div>
+      <div class="topic-card">
+        <div class="topic-icon">🎓</div>
+        <h4>MBA / higher education</h4>
+        <p>Is an MBA worth it for your situation? Which colleges, when to apply, and what it actually changes.</p>
+        <div class="topic-count">Available in all formats</div>
+      </div>
+      <div class="topic-card">
+        <div class="topic-icon">📄</div>
+        <h4>Resume & LinkedIn</h4>
+        <p>Making your experience legible. Positioning for roles you haven't done yet. Getting noticed.</p>
+        <div class="topic-count">Regular group workshops</div>
+      </div>
+      <div class="topic-card">
+        <div class="topic-icon">🤝</div>
+        <h4>Interview preparation</h4>
+        <p>Structuring answers. Handling tricky questions. Negotiating compensation confidently.</p>
+        <div class="topic-count">Available in 1:1 sessions</div>
+      </div>
+      <div class="topic-card">
+        <div class="topic-icon">💡</div>
+        <h4>Finding your direction</h4>
+        <p>You're not stuck on one thing — you're stuck on everything. Let's map out what actually fits you.</p>
+        <div class="topic-count">Start with free call</div>
+      </div>
+      <div class="topic-card">
+        <div class="topic-icon">🌐</div>
+        <h4>Remote & global careers</h4>
+        <p>How to position yourself for remote-first companies or international roles from India.</p>
+        <div class="topic-count">Growing demand</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STORIES -->
+<section id="stories">
+  <div class="section-inner">
+    <div class="section-label">Real stories</div>
+    <h2 class="section-title">People who made the move</h2>
+    <p class="section-sub">Every person started with one honest conversation. Here's where they went.</p>
+    <div class="testi-grid">
+      <div class="testi-card">
+        <div class="quote-mark">"</div>
+        <blockquote>I'd been stuck in my banking job for 4 years, telling myself it was stable. One free call made me realise I was confusing safety with satisfaction. I moved to a fintech product role 3 months later.</blockquote>
+        <div class="testi-author">
+          <div class="author-avatar av-teal">RS</div>
+          <div>
+            <div class="author-name">Riya Sinha</div>
+            <div class="author-role">Product Manager, Bengaluru</div>
+            <div class="shift-badge">Banking → Product</div>
+          </div>
+        </div>
+      </div>
+      <div class="testi-card">
+        <div class="quote-mark">"</div>
+        <blockquote>I'd given 2 years to UPSC preparation. The mentor didn't tell me to quit — they helped me see what I actually wanted from a government role, and whether a different path could give me that same purpose.</blockquote>
+        <div class="testi-author">
+          <div class="author-avatar av-gold">AK</div>
+          <div>
+            <div class="author-name">Arjun Kulkarni</div>
+            <div class="author-role">Policy Consultant, Delhi</div>
+            <div class="shift-badge">UPSC Aspirant → Consulting</div>
+          </div>
+        </div>
+      </div>
+      <div class="testi-card">
+        <div class="quote-mark">"</div>
+        <blockquote>The group session on career switching was the first time I felt understood. There were 10 others in the exact same place — different fields, same confusion. The mentor was direct, no fluff.</blockquote>
+        <div class="testi-author">
+          <div class="author-avatar av-coral">PM</div>
+          <div>
+            <div class="author-name">Pooja Mehta</div>
+            <div class="author-role">UX Designer, Mumbai</div>
+            <div class="shift-badge">Civil Eng → Design</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq">
+  <div class="section-inner">
+    <div class="section-label">Frequently asked</div>
+    <h2 class="section-title">Questions before you begin</h2>
+    <div class="faq-grid">
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">
+          Is the free session really free? <span class="arrow">▾</span>
+        </div>
+        <div class="faq-a">Yes, completely. No credit card, no upselling pressure. It's a genuine 30-minute call to understand where you are and how we can help. If you want to continue, that's your choice.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">
+          Who are the mentors? <span class="arrow">▾</span>
+        </div>
+        <div class="faq-a">Our mentors are working professionals and career coaches with experience across corporate roles, startups, government, and the exam ecosystem. Each mentor has made at least one significant career shift themselves.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">
+          I'm a freshly graduated student. Is this for me? <span class="arrow">▾</span>
+        </div>
+        <div class="faq-a">Absolutely. Whether you're deciding between a job and an exam, figuring out your first role, or wondering if an MBA makes sense now — we work with people at every stage, including those just starting out.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">
+          What if I don't know what to ask? <span class="arrow">▾</span>
+        </div>
+        <div class="faq-a">That's actually the most common situation. Just fill in your current situation in the booking form. Your mentor will guide the conversation. You don't need to arrive with a plan — you'll leave with one.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">
+          Are sessions in Hindi or only English? <span class="arrow">▾</span>
+        </div>
+        <div class="faq-a">Both. You can indicate your language preference in the intake form. Several of our mentors are fluent in Hindi and other regional languages.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">
+          Can I book multiple 1:1 sessions? <span class="arrow">▾</span>
+        </div>
+        <div class="faq-a">Yes. We offer a 3-session pack at ₹3,999 (vs ₹4,497 for three singles) for those who want sustained guidance over a few weeks. Each session builds on the last.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA BANNER -->
+<div class="cta-banner">
+  <h2>Your next step starts with one conversation.</h2>
+  <p>Book a free call today. No commitment, no jargon — just honest guidance on what makes sense for you.</p>
+  <a href="#sessions" class="btn-white">Book Your Free Session →</a>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Horizon<span>Up</span></div>
+  <div class="footer-links">
+    <a href="#">Privacy Policy</a>
+    <a href="#">Terms</a>
+    <a href="#">Contact</a>
+    <a href="#">Instagram</a>
+    <a href="#">LinkedIn</a>
+  </div>
+  <div class="footer-copy">© 2025 HorizonUp. Made with care in India.</div>
+</footer>
+
+<script>
+function selectSession(el, name, price, detail) {
+  document.querySelectorAll('.session-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('session-name').textContent = name + (price ? ' · ' + price : '');
+}
+
+function toggleFaq(el) {
+  const item = el.parentElement;
+  item.classList.toggle('open');
+}
+
+function submitForm() {
+  const fname = document.getElementById('fname').value.trim();
+  const email = document.getElementById('email').value.trim();
+  const situation = document.getElementById('situation').value;
+  const slot = document.getElementById('slot').value;
+  if (!fname || !email || !situation || !slot) {
+    alert('Please fill in your name, email, situation, and preferred time slot.');
+    return;
+  }
+  const form = document.querySelector('.booking-panel');
+  const inputs = form.querySelectorAll('input, select, textarea, button');
+  inputs.forEach(i => i.style.display = 'none');
+  form.querySelector('.selected-session-display').style.display = 'none';
+  form.querySelector('.bp-sub').style.display = 'none';
+  form.querySelector('.form-note').style.display = 'none';
+  const msg = document.getElementById('success-msg');
+  msg.style.display = 'block';
+}
+
+// Smooth scroll
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    const target = document.querySelector(a.getAttribute('href'));
+    if (target) { e.preventDefault(); target.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  });
+});
+</script>
+</body>
+</html>
